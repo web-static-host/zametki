@@ -51,6 +51,9 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
 
 .sidebar-section { margin-bottom: 24px; flex: 1; display: flex; flex-direction: column; overflow: hidden;}
 .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; padding: 0 8px;}
+.folder-item span, .file-item span {
+    font-size: 0.9rem;
+}
 
 .nav-list { overflow-y: auto; flex: 1; }
 .nav-item {
@@ -126,7 +129,7 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
 .btn-danger-icon { background: #fee2e2; color: #ef4444; border: none; width: 32px; height: 32px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
 .btn-danger-icon:hover { background: #fecaca; }
 
-.editor-title-input { width: 100%; font-size: 2.5rem; font-weight: 800; border: none; outline: none; margin-bottom: 32px; color: var(--text-main); letter-spacing: -0.03em; }
+.editor-title-input { width: 100%; font-size: 1.2rem; font-weight: 700; border: none; outline: none; margin-bottom: 32px; color: var(--text-main); letter-spacing: -0.03em; }
 .editor-title-input::placeholder { color: #d1d5db; }
 .editor-workspace { flex: 1; display: flex; flex-direction: column; }
 
@@ -158,3 +161,106 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
 .type-card i { font-size: 2rem; color: var(--primary); }
 .type-card:hover { border-color: var(--primary); background: var(--bg-hover); color: var(--text-main); transform: translateY(-2px); }
 .mt-4 { margin-top: 16px; } .w-full { width: 100%; }
+
+
+/* ==========================================
+   ПОЛНАЯ МОБИЛЬНАЯ ВЕРСИЯ (КОМПАКТНАЯ)
+   ========================================== */
+@media (max-width: 768px) {
+    /* Общие настройки экрана */
+    body { padding: 0; overflow: hidden; }
+    
+    .app-wrapper {
+        flex-direction: column;
+        border-radius: 0;
+        border: none;
+        height: 100vh;
+        width: 100vw;
+    }
+
+    /* Скрываем все колонки по умолчанию */
+    .col-sidebar, .col-explorer, .col-editor {
+        width: 100% !important;
+        height: 100% !important;
+        display: none !important;
+        border: none !important;
+        padding: 10px 15px !important;
+    }
+
+    /* Логика отображения активного экрана */
+    .app-wrapper.mobile-sidebar .col-sidebar { display: flex !important; }
+    .app-wrapper.mobile-explorer .col-explorer { display: flex !important; }
+    .app-wrapper.mobile-editor .col-editor { display: flex !important; }
+
+    /* Навигация (Домик и Стрелка) */
+    .mobile-nav {
+        display: flex !important;
+        gap: 20px;
+        padding: 10px 0 5px 0 !important;
+        margin-bottom: 10px;
+        background: transparent;
+        border-bottom: 1px solid var(--border);
+    }
+    .mobile-nav .icon-btn {
+        font-size: 1.3rem !important;
+        color: var(--primary);
+        padding: 5px !important;
+    }
+
+    /* Уменьшение шрифтов (Компактность) */
+    .editor-title {
+        font-size: 1.1rem !important;
+        margin-bottom: 10px !important;
+    }
+    .section-title {
+        font-size: 0.75rem !important;
+        margin: 15px 0 8px 0 !important;
+    }
+    .folder-item span, .file-item span {
+        font-size: 0.85rem !important;
+    }
+
+    /* Компактный Проводник (Сетка файлов) */
+    .explorer-grid {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important;
+        gap: 8px !important;
+        padding: 5px 0 !important;
+    }
+    .file-item, .folder-item {
+        padding: 10px 5px !important;
+        min-height: 80px !important;
+    }
+    .file-item i, .folder-item i {
+        font-size: 1.6rem !important;
+    }
+
+    /* Кнопки очистки в Списке покупок */
+    .editor-actions-row {
+        display: flex;
+        gap: 8px;
+        margin: 10px 0;
+    }
+    .editor-actions-row button {
+        flex: 1;
+        padding: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg-sidebar);
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+    }
+    .btn-clear-all {
+        color: #ef4444 !important; /* Красный для удаления всего */
+        border-color: #fecaca !important;
+    }
+
+    /* Поля ввода (Input) покрупнее для пальцев */
+    input, button {
+        min-height: 35px;
+    }
+}

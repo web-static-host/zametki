@@ -43,6 +43,7 @@ async function loadData() {
     if (appState.currentFolderId) {
         renderExplorer();
     }
+    setMobileView('mobile-sidebar');
 }
 
 async function saveData() {
@@ -104,6 +105,7 @@ function openFolder(folderId) {
     closeEditor();
     renderSidebar();
     renderExplorer();
+    setMobileView('mobile-explorer');
 }
 
 function renderExplorer() {
@@ -270,6 +272,7 @@ function openFile(fileId) {
     };
 
     renderEditorWorkspace(file);
+    setMobileView('mobile-editor');
 }
 
 function closeEditor() {
@@ -331,6 +334,33 @@ function renderEditorWorkspace(file) {
                     item.done = !item.done;
                     file.content = JSON.stringify(items);
                     saveData();
+                    // Создаем панель кнопок очистки
+const actionsRow = document.createElement('div');
+actionsRow.className = 'editor-actions-row'; // Добавим стиль в CSS позже
+actionsRow.innerHTML = `
+    <button class="btn-clear-done" title="Очистить купленное"><i class="ph ph-check-square-offset"></i> Купленные</button>
+    <button class="btn-clear-all" title="Очистить всё"><i class="ph ph-trash"></i> Всё</button>
+`;
+
+// Логика кнопок
+actionsRow.querySelector('.btn-clear-done').onclick = () => {
+    let items = JSON.parse(file.content || '[]');
+    items = items.filter(item => !item.done); // Оставляем только невыполненные
+    file.content = JSON.stringify(items);
+    saveData();
+    renderItems();
+};
+
+actionsRow.querySelector('.btn-clear-all').onclick = () => {
+    if(confirm('Очистить весь список?')) {
+        file.content = JSON.stringify([]);
+        saveData();
+        renderItems();
+    }
+};
+
+// Вставляем после строки ввода
+container.insertBefore(actionsRow, listActive);
                     renderItems();
                 };
 
@@ -387,3 +417,17 @@ document.getElementById('btn-view-list').onclick = (e) => {
 
 // Запуск
 document.addEventListener('DOMContentLoaded', loadData);
+
+// --- УПРАВЛЕНИЕ МОБИЛЬНЫМИ ЭКРАНАМИ ---
+function setMobileView(viewName) {
+    const wrapper = document.querySelector('.app-wrapper');
+    wrapper.classList.remove('mobile-sidebar', 'mobile-explorer', 'mobile-editor');
+    wrapper.classList.add(viewName);
+}
+
+window.goMobileHome = function() {
+    setMobileView('mobile-sidebar');
+};
+window.goMobileBackToExplorer = function() {
+    setMobileView('mobile-explorer');
+};

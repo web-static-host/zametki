@@ -34,6 +34,10 @@
         </aside>
 
         <section class="col-explorer">
+            <div class="mobile-nav" style="display: none;">
+                <button onclick="goMobileHome()" class="icon-btn"><i class="ph ph-house"></i></button>
+                <button onclick="goMobileHome()" class="icon-btn"><i class="ph ph-arrow-left"></i></button>
+            </div>
             <header class="explorer-header">
                 <div class="search-bar">
                     <i class="ph ph-magnifying-glass"></i>
@@ -64,6 +68,10 @@
             </div>
             
             <div id="editor-active" class="editor-container" style="display: none;">
+                <div class="mobile-nav" style="display: none;">
+                    <button onclick="goMobileHome()" class="icon-btn"><i class="ph ph-house"></i></button>
+                    <button onclick="goMobileBackToExplorer()" class="icon-btn"><i class="ph ph-arrow-left"></i></button>
+                </div>
                 <header class="editor-header">
                     <div class="file-meta">
                         <button id="btn-toggle-favorite" class="icon-btn"><i class="ph ph-star"></i></button>
