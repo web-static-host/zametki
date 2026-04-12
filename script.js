@@ -308,10 +308,38 @@ function renderEditorWorkspace(file) {
         
         const container = document.createElement('div');
         container.className = 'shopping-container';
+        // Панель кнопок очистки
+const actionsRow = document.createElement('div');
+actionsRow.className = 'editor-actions-row';
+actionsRow.innerHTML = `
+    <button class="action-btn btn-clear-done"><i class="ph ph-check-square-offset"></i> Купленные</button>
+    <button class="action-btn btn-clear-all"><i class="ph ph-trash"></i> Всё</button>
+`;
+
+// Логика кнопки "Очистить купленные"
+actionsRow.querySelector('.btn-clear-done').onclick = () => {
+    // Фильтруем текущий список
+    items = items.filter(i => !i.done);
+    // Сохраняем в объект файла
+    file.content = JSON.stringify(items);
+    saveData();
+    // Перерисовываем
+    renderItems();
+};
+
+// Логика кнопки "Очистить всё"
+actionsRow.querySelector('.btn-clear-all').onclick = () => {
+    // Очищаем массив и контент
+    items = [];
+    file.content = '[]';
+    saveData();
+    // Перерисовываем
+    renderItems();
+};
 
         const inputRow = document.createElement('div');
         inputRow.className = 'shopping-input-row';
-        inputRow.innerHTML = `<input type="text" id="list-new-input" placeholder="Добавить пункт..."><button class="btn-primary">Добавить</button>`;
+        inputRow.innerHTML = `<input type="text" id="list-new-input" placeholder="Добавить пункт..."><button class="btn-primary">+</button>`;
         
         const listActive = document.createElement('div'); listActive.className = 'shopping-list';
         const listArchive = document.createElement('div'); listArchive.className = 'shopping-list';
@@ -334,33 +362,6 @@ function renderEditorWorkspace(file) {
                     item.done = !item.done;
                     file.content = JSON.stringify(items);
                     saveData();
-                    // Создаем панель кнопок очистки
-const actionsRow = document.createElement('div');
-actionsRow.className = 'editor-actions-row'; // Добавим стиль в CSS позже
-actionsRow.innerHTML = `
-    <button class="btn-clear-done" title="Очистить купленное"><i class="ph ph-check-square-offset"></i> Купленные</button>
-    <button class="btn-clear-all" title="Очистить всё"><i class="ph ph-trash"></i> Всё</button>
-`;
-
-// Логика кнопок
-actionsRow.querySelector('.btn-clear-done').onclick = () => {
-    let items = JSON.parse(file.content || '[]');
-    items = items.filter(item => !item.done); // Оставляем только невыполненные
-    file.content = JSON.stringify(items);
-    saveData();
-    renderItems();
-};
-
-actionsRow.querySelector('.btn-clear-all').onclick = () => {
-    if(confirm('Очистить весь список?')) {
-        file.content = JSON.stringify([]);
-        saveData();
-        renderItems();
-    }
-};
-
-// Вставляем после строки ввода
-container.insertBefore(actionsRow, listActive);
                     renderItems();
                 };
 
@@ -392,7 +393,7 @@ container.insertBefore(actionsRow, listActive);
         });
 
         renderItems();
-        container.append(inputRow, listActive, archiveDivider, listArchive);
+        container.append(actionsRow, inputRow, listActive, archiveDivider, listArchive);
         els.editorDynamicZone.appendChild(container);
     }
     else {

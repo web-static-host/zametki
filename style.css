@@ -138,9 +138,56 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
 
 /* Список покупок */
 .shopping-container { display: flex; flex-direction: column; gap: 24px; }
-.shopping-input-row { display: flex; gap: 12px; }
-.shopping-input-row input { flex: 1; padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border); font-size: 1rem; outline: none; transition: border 0.2s; }
-.shopping-input-row input:focus { border-color: var(--primary); }
+/* Список покупок: Инпут с кнопкой внутри */
+.shopping-input-row { 
+    display: flex; 
+    gap: 0; 
+    position: relative; 
+    align-items: center;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    padding-right: 6px; /* Отступ для кнопки от края */
+}
+
+/* Эффект фокуса для всей обертки */
+.shopping-input-row:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.shopping-input-row input { 
+    flex: 1; 
+    padding: 12px 16px; 
+    border: none !important; /* Убираем рамку у самого инпута */
+    font-size: 1rem; 
+    outline: none; 
+    background: transparent;
+}
+.shopping-input-row button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+
+.shopping-input-row button:hover {
+    background: var(--primary-hover);
+    transform: scale(1.05);
+}
+
+.shopping-input-row button i {
+    font-size: 1.2rem;
+}
 .shopping-list { display: flex; flex-direction: column; gap: 8px; }
 .shop-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-body); border-radius: var(--radius-md); cursor: pointer; transition: 0.2s; border: 1px solid transparent;}
 .shop-item:hover { border-color: var(--border); }
@@ -162,6 +209,51 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
 .type-card:hover { border-color: var(--primary); background: var(--bg-hover); color: var(--text-main); transform: translateY(-2px); }
 .mt-4 { margin-top: 16px; } .w-full { width: 100%; }
 
+/* Контейнер для кнопок очистки */
+.editor-actions-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.action-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.action-btn i {
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.action-btn:hover {
+    background: var(--bg-sidebar);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+/* Специфический стиль для удаления всего */
+.btn-clear-all:hover {
+    color: #ef4444;
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+
+.btn-clear-all:hover i {
+    color: #ef4444;
+}
 
 /* ==========================================
    ПОЛНАЯ МОБИЛЬНАЯ ВЕРСИЯ (КОМПАКТНАЯ)
@@ -264,3 +356,5 @@ body { background: var(--bg-body); color: var(--text-main); height: 100vh; paddi
         min-height: 35px;
     }
 }
+
+
