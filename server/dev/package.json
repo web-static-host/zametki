@@ -1,0 +1,13 @@
+{
+  "name": "lists-sync-dev-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Локальный сервер синхронизации для разработки (та же логика, база в памяти)",
+  "main": "local-server.js",
+  "scripts": {
+    "start": "node local-server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

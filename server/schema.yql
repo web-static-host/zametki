@@ -1,0 +1,79 @@
+-- Схема базы YDB Serverless для синхронизации «Списки.Заметки».
+-- Выполнить один раз: консоль Yandex Cloud → Managed Service for YDB → база → «Навигация» →
+-- «Новый SQL-запрос» → вставить весь файл → «Выполнить».
+-- Имена колонок подобраны так, чтобы не совпадать с ключевыми словами YQL (uid, lid, lkey…).
+
+-- ── Аккаунты ──
+
+-- Пользователь. pass — scrypt-хэш пароля с солью salt. fails/lockuntil — защита от перебора пароля.
+CREATE TABLE users (
+    id Utf8, email Utf8, pass Utf8, salt Utf8, verified Bool,
+    fails Uint32, lockuntil Uint64, ts Uint64,
+    PRIMARY KEY (id)
+);
+
+-- Поиск пользователя по почте.
+CREATE TABLE emails (
+    email Utf8, uid Utf8,
+    PRIMARY KEY (email)
+);
+
+-- Коды из писем (подтверждение почты, сброс пароля). Хранится только хэш кода.
+CREATE TABLE codes (
+    email Utf8, chash Utf8, purpose Utf8, exp Uint64, tries Uint32, sent Uint64,
+    PRIMARY KEY (email)
+);
+
+-- Сессии: token — SHA-256 от токена, который хранит приложение.
+CREATE TABLE sessions (
+    token Utf8, uid Utf8, ts Uint64,
+    PRIMARY KEY (token)
+);
+CREATE TABLE user_sessions (
+    uid Utf8, token Utf8,
+    PRIMARY KEY (uid, token)
+);
+
+-- ── Списки ──
+
+-- Список. rev растёт на 1 с каждой правкой. data — общие свойства (название, тип, иконка…).
+-- lkey — SHA-256 ключа приглашения по ссылке (NULL — доступ по ссылке не открыт).
+-- Личное пространство пользователя (папки, избранное, порядок) — список с id «u_<id пользователя>».
+CREATE TABLE lists (
+    id Utf8, owner Utf8, lkey Utf8, rev Uint64, data Json, ts Uint64,
+    PRIMARY KEY (id)
+);
+
+-- Пункты. rev — номер изменения списка, в котором пункт менялся последний раз.
+-- Удалённый пункт остаётся строкой с del = true, чтобы удаление дошло до всех устройств.
+CREATE TABLE items (
+    lid Utf8, id Utf8, rev Uint64, data Json, del Bool, ts Uint64,
+    PRIMARY KEY (lid, id)
+);
+
+-- Участники списков (в обе стороны — для быстрого поиска).
+CREATE TABLE members (
+    lid Utf8, uid Utf8, ts Uint64,
+    PRIMARY KEY (lid, uid)
+);
+CREATE TABLE user_lists (
+    uid Utf8, lid Utf8,
+    PRIMARY KEY (uid, lid)
+);
+
+-- ── Открытые WebSocket-соединения ──
+
+-- Соединение → пользователь и списки, на которые оно подписано.
+CREATE TABLE conns (
+    conn Utf8, uid Utf8, lids Json, ts Uint64,
+    PRIMARY KEY (conn)
+);
+CREATE TABLE user_conns (
+    uid Utf8, conn Utf8,
+    PRIMARY KEY (uid, conn)
+);
+-- Кому рассылать изменения списка.
+CREATE TABLE subs (
+    lid Utf8, conn Utf8, ts Uint64,
+    PRIMARY KEY (lid, conn)
+);

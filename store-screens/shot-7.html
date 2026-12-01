@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Скриншот 7 — Светлая и тёмная тема</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./shot.css" />
+<style>
+  /* Тёмная половина экрана — по диагонали */
+  .dark-half { clip-path: polygon(100% 18%, 100% 100%, 0 100%, 0 72%); }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="doodle"></div>
+  <h1>Светлая<br />и тёмная тема</h1>
+<script type="module">
+  import { fitTitle, resetApp, makeList, scene, mountPhone, openApp, openList, forceDark, sleep } from './lib.js';
+
+  const m = await resetApp();
+  scene(m, { spots: ['#0f766e', '#312e81', '#1e293b', '#0e7490'], base: '#0f172a', doodle: 'quick-mix', doodleOpacity: 0.06 });
+
+  await makeList(m, {
+    name: 'Продукты', preset: 'quick', icon: 'ShoppingCart',
+    items: [['Молоко', { quantity: '2 л' }], ['Хлеб бородинский'], ['Яблоки', { quantity: '1 кг' }], ['Кофе в зёрнах'],
+      ['Яйца', { quantity: '10 шт' }], ['Помидоры', { quantity: '1 кг' }], ['Куриное филе'], ['Сметана'], ['Авокадо', { quantity: '3 шт' }],
+      ['Сыр', { isBought: true }], ['Бананы', { quantity: '1 кг', isBought: true }]],
+  });
+
+  const open = (dark) => async (frame) => {
+    const doc = await openApp(frame, { tab: 'Все списки' });
+    await openList(doc, 'Продукты');
+    if (dark) await forceDark(doc);
+    return doc;
+  };
+
+  const phone = mountPhone({ top: 520 });
+  // Второй экран поверх — тёмный, обрезан по диагонали
+  const darkFrame = document.createElement('iframe');
+  darkFrame.className = 'dark-half';
+  darkFrame.style.transform = phone.frame.style.transform;
+  phone.frame.parentElement.appendChild(darkFrame);
+
+  await open(false)(phone.frame);
+  await open(true)(darkFrame);
+
+  await fitTitle();
+  await sleep(800);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

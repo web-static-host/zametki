@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Скриншот 2 — Список покупок за секунды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./shot.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="doodle"></div>
+  <h1>Список покупок<br />за секунды</h1>
+<script type="module">
+  import { fitTitle, resetApp, makeList, scene, mountPhone, openApp, openList, typeInto, popOut, rectOfCard, sleep } from './lib.js';
+
+  const m = await resetApp();
+  scene(m, { spots: ['#2dd4bf', '#0e7490', '#0891b2', '#0f766e'], base: '#0d9488', doodle: 'quick-food' });
+
+  await makeList(m, {
+    name: 'Продукты', preset: 'quick', icon: 'ShoppingCart',
+    items: [['Хлеб бородинский'], ['Яблоки', { quantity: '1 кг' }], ['Кофе в зёрнах'], ['Яйца', { quantity: '10 шт' }],
+      ['Помидоры', { quantity: '1 кг' }], ['Куриное филе'], ['Сметана'], ['Сыр', { isBought: true }], ['Бананы', { quantity: '1 кг', isBought: true }]],
+  });
+
+  // Открыть список и набрать «Молоко 2л» — приложение само выделит количество.
+  const prepare = async (frame) => {
+    const doc = await openApp(frame, { tab: 'Все списки' });
+    await openList(doc, 'Продукты');
+    const input = doc.querySelector('textarea');
+    if (input) await typeInto(input, 'Молоко 2л');
+    await sleep(400);
+    return doc;
+  };
+
+  // Экран чуть короче (807 вместо 868), чтобы строка ввода внизу попала в кадр
+  // под блоком «Куплено» — как в приложении.
+  const phone = mountPhone({ top: 520, screenH: 807 });
+  const doc = await prepare(phone.frame);
+
+  // Выпрыгивает строка ввода с подсказкой «Молоко × 2л»
+  const input = doc.querySelector('textarea');
+  const bar = input?.closest('div.px-3');
+  if (bar) {
+    // Строка ввода выпрыгивает на своём месте — внизу экрана, под «Куплено»
+    await popOut(phone, bar.getBoundingClientRect(), prepare, { zoom: 1.12, dy: -14, rot: -1.2, radius: 24 });
+    bar.style.visibility = 'hidden'; // увеличенная копия лежит поверх — оригинал прячем
+  }
+  // и пункт с распознанным количеством
+  const row = rectOfCard(doc, 'Яблоки', '.list-card');
+  if (row) await popOut(phone, row, prepare, { zoom: 1.18, dx: 26, rot: 2 });
+
+  await fitTitle();
+  await sleep(800);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

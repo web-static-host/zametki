@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Скриншот 1 — Все списки в одном месте</title>
+<!--
+  Обложка карточки RuStore, 1080×1920. Открывать через dev-сервер:
+  http://localhost:5173/store-screens/shot-1.html   (?view=tiles — плитки вместо строк)
+  Снимок в полном размере: powershell -File store-screens\capture.ps1 -Shot 1
+  ВНИМАНИЕ: очищает списки приложения в этом браузере и заполняет демо-данными.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { width: 1080px; height: 1920px; overflow: hidden; position: relative; font-family: 'Manrope', system-ui, sans-serif; }
+
+  /* Фон: переход из цветов всех типов списков + дудл-узор приложения */
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(760px 760px at 0% 0%, #14b8a6 0%, transparent 70%),
+      radial-gradient(760px 760px at 100% 12%, #8b5cf6 0%, transparent 70%),
+      radial-gradient(820px 820px at 100% 100%, #f97316 0%, transparent 70%),
+      radial-gradient(820px 820px at 0% 100%, #2563eb 0%, transparent 70%),
+      #3b82c4;
+  }
+  .doodle { position: absolute; inset: 0; background-size: 520px 520px; }
+
+  h1 {
+    position: absolute; left: 0; right: 0; top: 150px; margin: 0;
+    text-align: center; color: #fff;
+    font-size: 116px; line-height: 1.04; font-weight: 800; letter-spacing: -2.5px;
+    text-shadow: 0 6px 30px rgba(15, 23, 42, 0.25);
+  }
+
+  /* Телефон обрезан снизу */
+  .phone {
+    position: absolute; left: 50%; top: 520px; transform: translateX(-50%);
+    width: 700px; height: 1520px;
+    border-radius: 96px; padding: 18px; box-sizing: border-box; background: #0b1116;
+    box-shadow: 0 50px 110px rgba(15, 23, 42, 0.45), inset 0 0 0 3px #1f2a33;
+  }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 78px; overflow: hidden; background: #f5f7fa; }
+  .screen iframe {
+    position: absolute; left: 0; top: 0; border: 0; width: 390px; height: 868px;
+    transform-origin: 0 0; transform: scale(calc(664 / 390));
+  }
+  .statusbar {
+    position: absolute; left: 0; right: 0; top: 0; height: 70px; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 56px 0; box-sizing: border-box; font-size: 28px; font-weight: 700; color: #0f172a;
+  }
+  .statusbar .icons { display: flex; gap: 10px; align-items: center; }
+  .camera { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: #0b1116; z-index: 3; }
+
+  /* «Выпрыгивающие» карточки — вырезаны из такого же живого интерфейса */
+  .pop {
+    position: absolute; overflow: hidden; z-index: 5;
+    box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35);
+  }
+  .pop iframe { position: absolute; border: 0; width: 390px; height: 868px; transform-origin: 0 0; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="doodle" id="doodle"></div>
+  <h1>Все списки<br />в одном месте</h1>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="icons">
+          <svg width="32" height="24" viewBox="0 0 30 22"><path d="M2 20h4v-6H2zM9 20h4V10H9zM16 20h4V6h-4zM23 20h4V2h-4z" fill="#0f172a"/></svg>
+          <svg width="32" height="24" viewBox="0 0 24 18"><path d="M12 17.5 1 6.5a15.5 15.5 0 0 1 22 0z" fill="#0f172a"/></svg>
+          <svg width="46" height="24" viewBox="0 0 44 22"><rect x="1" y="2" width="36" height="18" rx="5" fill="none" stroke="#0f172a" stroke-width="2.5"/><rect x="5" y="6" width="26" height="10" rx="2" fill="#0f172a"/><rect x="39" y="8" width="3" height="6" rx="1.5" fill="#0f172a"/></svg>
+        </span>
+      </div>
+      <div class="camera"></div>
+      <iframe id="app" title="Списки.Заметки"></iframe>
+    </div>
+  </div>
+
+<script type="module">
+  import { resetApp, makeList, doodleTile, openApp, rectOfCard, sleep } from './lib.js';
+
+  const view = new URLSearchParams(location.search).get('view') === 'tiles' ? 'tiles' : 'list';
+  const m = await resetApp({ catalogViewMode: view, catalogCardSize: 'standard' });
+
+  document.getElementById('doodle').style.backgroundImage = doodleTile(m, 'quick-mix', '#ffffff', 0.08);
+
+  await makeList(m, {
+    name: 'Продукты', preset: 'quick', icon: 'ShoppingCart', favorite: true,
+    items: [['Молоко', { quantity: '2 л' }], ['Хлеб'], ['Яблоки', { quantity: '1 кг' }], ['Кофе в зёрнах'],
+      ['Яйца', { quantity: '10 шт' }], ['Сыр', { isBought: true }], ['Бананы', { isBought: true }]],
+  });
+  await makeList(m, {
+    name: 'Хочу купить', preset: 'planned', icon: 'Gift', favorite: true,
+    items: [['Наушники', { price: 12990 }], ['Кофемашина', { price: 24500 }], ['Кроссовки', { price: 8700 }]],
+  });
+  await makeList(m, {
+    name: 'Отпуск в Сочи', preset: 'travel', icon: 'Umbrella', favorite: true,
+    items: [['Паспорт', { isBought: true }], ['Зарядка'], ['Купальник'], ['Солнцезащитный крем'], ['Аптечка', { isBought: true }], ['Очки']],
+  });
+  await makeList(m, {
+    name: 'Идеи', preset: 'note', icon: 'Bookmark', noteFormat: 'chat',
+    items: [['Подарок маме на ДР'], ['Сделать фото-альбом с поездки'], ['Записаться на плавание']],
+  });
+  await makeList(m, {
+    name: 'Дела по дому', preset: 'custom', icon: 'Home', customColor: ['#6ee7b7', '#059669'],
+    items: [['Оплатить интернет', { isBought: true }], ['Разобрать шкаф'], ['Позвонить сантехнику'], ['Полить цветы']],
+  });
+  await makeList(m, {
+    name: 'Поход на выходные', preset: 'travel', icon: 'Tent',
+    items: [['Палатка'], ['Спальник'], ['Фонарик'], ['Термос'], ['Дождевик'], ['Аптечка']],
+  });
+  await makeList(m, {
+    name: 'Книги прочитать', preset: 'custom', icon: 'BookOpen', customColor: ['#c084fc', '#7c3aed'],
+    items: [['Мастер и Маргарита'], ['Дюна'], ['Три товарища'], ['Шантарам'], ['Атлант расправил плечи'], ['Маленький принц'], ['Норвежский лес']],
+  });
+  await makeList(m, {
+    name: 'Рецепт борща', preset: 'note', icon: 'FileText', noteFormat: 'canvas',
+  });
+
+  const SCREEN_SCALE = 664 / 390;   // экран телефона: логические 390 px → 664 px на картинке
+  const PHONE_X = 540 - 700 / 2 + 18; // левый край экрана телефона на холсте
+  const PHONE_Y = 520 + 18;
+
+  const frame = document.getElementById('app');
+  const doc = await openApp(frame, { tab: 'Все списки' });
+
+  // «Выпрыгивающие» карточки: копия того же экрана, обрезанная по карточке и увеличенная.
+  const POP = SCREEN_SCALE * 1.16;
+  const pops = [
+    { name: 'Продукты', dx: -26, rot: -2.2 },
+    { name: 'Хочу купить', dx: 30, rot: 1.8 },
+    { name: 'Отпуск в Сочи', dx: -18, rot: -1.4 },
+  ];
+  for (const p of pops) {
+    const r = rectOfCard(doc, p.name, 'button.glass');
+    if (!r) continue;
+    const w = r.width * POP, h = r.height * POP;
+    const cx = PHONE_X + (r.x + r.width / 2) * SCREEN_SCALE + p.dx;
+    const cy = PHONE_Y + (r.y + r.height / 2) * SCREEN_SCALE;
+    const box = document.createElement('div');
+    box.className = 'pop';
+    Object.assign(box.style, {
+      left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px`,
+      borderRadius: `${16 * POP}px`, transform: `rotate(${p.rot}deg)`,
+    });
+    const f = document.createElement('iframe');
+    Object.assign(f.style, { left: `${-r.x * POP}px`, top: `${-r.y * POP}px`, transform: `scale(${POP})` });
+    box.appendChild(f);
+    document.body.appendChild(box);
+    await openApp(f, { tab: 'Все списки' });
+  }
+
+  await sleep(1000);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

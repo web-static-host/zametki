@@ -1,0 +1,11 @@
+{
+  "name": "lists-sync-function",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Синхронизация «Списки.Заметки»: аккаунты и общие списки по WebSocket через Yandex API Gateway + YDB Serverless",
+  "main": "index.js",
+  "dependencies": {
+    "nodemailer": "^6.9.16",
+    "ydb-sdk": "^5.9.0"
+  }
+}

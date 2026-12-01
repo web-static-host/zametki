@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>Скриншот 5 — Заметки как чат с собой</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./shot.css" />
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="doodle"></div>
+  <h1>Заметки<br />как чат с собой</h1>
+<script type="module">
+  import { fitTitle, resetApp, makeList, scene, mountPhone, openApp, openList, popOut, sleep } from './lib.js';
+
+  const m = await resetApp();
+  scene(m, { spots: ['#38bdf8', '#2563eb', '#1d4ed8', '#0ea5e9'], base: '#2563eb', doodle: 'note-chat' });
+
+  // Голосовое: «волна» из 40 столбиков
+  const wave = Array.from({ length: 40 }, (_, i) => 0.25 + 0.7 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)));
+  await makeList(m, {
+    name: 'Идеи', preset: 'note', icon: 'Bookmark', noteFormat: 'chat',
+    items: [
+      ['Книги на осень: «Дюна», «Три товарища»'],
+      ['Рецепт сырников — меньше муки, больше творога'],
+      ['Подарок маме на ДР — посмотреть наушники'],
+      ['', { messageType: 'image', mediaPath: '../store-screens/demo/sea.png', mediaWidth: 800, mediaHeight: 600 }],
+      ['Лучшие фото с моря — собрать в альбом'],
+      ['', { messageType: 'audio', mediaPath: 'notes/demo/voice.m4a', mediaDuration: 23000, mediaWaveform: wave }],
+      ['Записаться на плавание в субботу'],
+    ],
+  });
+
+  const prepare = async (frame) => {
+    const doc = await openApp(frame, { tab: 'Все списки' });
+    await openList(doc, 'Идеи');
+    await sleep(800);
+    return doc;
+  };
+
+  const phone = mountPhone({ top: 520 });
+  const doc = await prepare(phone.frame);
+
+  // Выпрыгивают фото и голосовое
+  const img = doc.querySelector('img')?.closest('.rounded-2xl');
+  const audio = doc.querySelector('audio')?.closest('.list-card');
+  // Увеличенные копии кладём прямо поверх оригиналов, оригиналы прячем — чтобы не двоилось
+  if (img) { await popOut(phone, img.getBoundingClientRect(), prepare, { zoom: 1.07, dx: -24, rot: -2.5 }); img.style.visibility = 'hidden'; }
+  if (audio) { await popOut(phone, audio.getBoundingClientRect(), prepare, { zoom: 1.15, dx: -20, rot: 2 }); audio.style.visibility = 'hidden'; }
+
+  await fitTitle();
+  await sleep(800);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

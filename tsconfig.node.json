@@ -1,0 +1,13 @@
+﻿{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true,
+    "allowJs": true,
+    "emitDeclarationOnly": true,
+    "outDir": "./node_modules/.tmp/vite-config-types"
+  },
+  "include": ["vite.config.js"]
+}

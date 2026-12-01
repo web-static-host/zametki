@@ -1,0 +1,35 @@
+/* Общая вёрстка скриншотов карточки RuStore (1080×1920). Обложка shot-1 свёрстана отдельно. */
+html, body { margin: 0; padding: 0; }
+body { width: 1080px; height: 1920px; overflow: hidden; position: relative; font-family: 'Manrope', system-ui, sans-serif; }
+
+.bg { position: absolute; inset: 0; }
+.doodle { position: absolute; inset: 0; background-size: 520px 520px; }
+
+h1 {
+  position: absolute; left: 0; right: 0; top: 150px; margin: 0; z-index: 10;
+  text-align: center; color: #fff;
+  font-size: 116px; line-height: 1.04; font-weight: 800; letter-spacing: -2.5px;
+  text-shadow: 0 6px 30px rgba(15, 23, 42, 0.25);
+}
+
+.phone {
+  position: absolute; box-sizing: border-box; padding: 18px; background: #0b1116;
+  border-radius: 96px; transform-origin: 50% 0;
+  /* Отдельный слой + обрезка по скруглению: иначе у неповёрнутого телефона
+     Chrome оставляет торчащий «уголок» рамки. */
+  overflow: hidden; isolation: isolate; transform: translateZ(0);
+  box-shadow: 0 50px 110px rgba(15, 23, 42, 0.45), inset 0 0 0 3px #1f2a33;
+}
+.phone .screen { position: relative; width: 100%; height: 100%; border-radius: 78px; overflow: hidden; background: #f5f7fa; }
+.phone iframe { position: absolute; left: 0; top: 0; border: 0; width: 390px; height: 868px; transform-origin: 0 0; }
+.statusbar {
+  position: absolute; left: 0; right: 0; top: 0; height: 70px; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 56px 0; box-sizing: border-box; font-size: 28px; font-weight: 700; color: #0f172a;
+}
+.statusbar.dark { color: #f1f5f9; }
+.statusbar .icons { display: flex; gap: 10px; align-items: center; }
+.camera { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: #0b1116; z-index: 3; }
+
+.pop { position: absolute; overflow: hidden; z-index: 5; box-shadow: 0 30px 70px rgba(15, 23, 42, 0.35); }
+.pop iframe { position: absolute; border: 0; width: 390px; height: 868px; transform-origin: 0 0; pointer-events: none; }
