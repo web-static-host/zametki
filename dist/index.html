@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#070D12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)" />
+    <title>Списки.Заметки</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        function updateHeight() {
+          var h = window.innerHeight;
+          if (h > 0) {
+            document.documentElement.style.setProperty('--app-height', h + 'px');
+          }
+        }
+        updateHeight();
+        setTimeout(updateHeight, 50);
+        setTimeout(updateHeight, 300);
+        window.addEventListener('resize', updateHeight);
+      })();
+
+      (function () {
+        var theme = 'system';
+        try {
+          var raw = localStorage.getItem('lists-app-settings');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            theme = (parsed && parsed.state && parsed.state.theme) || 'system';
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
+        try {
+          if (theme === 'system') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(theme);
+        } catch (e) {}
+      })();
+
+      (function () {
+        try {
+          var m = navigator.userAgent.match(/Chrome\/(\d+)/);
+          var v = m ? parseInt(m[1], 10) : 0;
+          if (v > 0 && v < 76) {
+            document.documentElement.classList.add('old-webview');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html, body { background-color: #070d12; }
+      html.light, html.light body { background-color: #f5f7fa; }
+    </style>
+    <script type="module" crossorigin src="/assets/index-BPF4rHe2.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BDOIeU26.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
